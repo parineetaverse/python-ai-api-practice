@@ -1,7 +1,7 @@
 from google import genai
 from getpass import getpass
 
-print("Paste your code below. ")
+print("Paste your info below. ")
 print("Write END on a new line when you finish.")
 
 text_lines = []
