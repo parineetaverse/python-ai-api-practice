@@ -46,29 +46,41 @@ def generate_ai_response(prompt):
 
         return None
 
-
-def explain_topic():
+def get_topic():
     while True:
         topic = input("Enter a topic: ").strip()
 
-        if topic:
+        if len(topic) < 2 or not any(char.isalpha() for char in topic):
+            print("Please enter a meaningful topic.")
+            continue
+
+        return topic
+
+def explain_topic():
+    topic = get_topic()
+
+    while True:
+        knowledge_level = input("Knowledge level (Beginner/Intermediate/Advanced): ").strip().lower()
+
+        if knowledge_level in ["beginner", "intermediate", "advanced"]:
             break
         else:
-            print("Topic cannot be empty.")
+            print("Invalid knowledge level. Try again.")
 
-    while True: 
-        knowledge_level = input("Knowledge level (Beginner/Intermediate/Advanced): ").strip().lower()
+    while True:
         explanation = input("Preferred explanation (Simple/Detailed/Example): ").strip().lower()
 
-        if knowledge_level in ["beginner", "intermediate", "advanced"] and explanation in ["simple", "detailed", "example"]:
-            print("------YOUR SELECTION------")
-            print("Topic: ", topic)
-            print("Knowledge level: ", knowledge_level)
-            print("Preferred explanation: ", explanation)
-            print("---------------------------")
+        if explanation in ["simple", "detailed", "example"]:
             break
         else:
-            print("Invalid Input. Kindly choose from the given options")
+            print("Invalid explanation style. Try again.")
+
+    print("------YOUR SELECTION------")
+    print("Topic: ", topic)
+    print("Knowledge level: ", knowledge_level)
+    print("Preferred explanation: ", explanation)
+    print("---------------------------")
+
 
     prompt = f"""
 You are a patient programming tutor.
@@ -81,6 +93,12 @@ The preferred explanation style is: {explanation}
 
 Adapt your explanation to the learner's level.
 Use clear language and relevant Python examples.
+
+If the topic is meaningless, gibberish, or unrelated to
+an educational subject, politely ask the user to enter
+a meaningful topic.
+
+Do not generate an unrelated explanation.
 """
     result = generate_ai_response(prompt)
 
@@ -91,11 +109,7 @@ Use clear language and relevant Python examples.
 
         
 def generate_questions():
-    while True:
-        topic = input("Enter a topic: ").strip()
-        if topic:
-            break
-        print("Topic cannot be empty.")
+    topic = get_topic()
 
     while True:
         try:
@@ -129,6 +143,9 @@ Requirements:
 2. Make every question relevant to the topic.
 3. Keep the difficulty consistent.
 4. Provide an answer key separately at the end.
+
+If the topic is meaningless or gibberish, do not generate
+questions. Politely ask the user to enter a meaningful topic.
 """
 
     result = generate_ai_response(prompt)
@@ -155,6 +172,10 @@ def summarise_material():
             material_lines.append(line)
 
         material = "\n".join(material_lines)
+
+        if not any(char.isalpha() for char in material):
+            print("Please enter meaningful study material.")
+            continue
 
         if material.strip():
             break
@@ -202,10 +223,11 @@ def create_study_plan():
 
     while True:
         subject = input("Enter subject: ").strip()
-        if subject:
-            break
-        else:
-            print("Subject cannot be empty.")
+
+        if not subject or not any(char.isalpha() for char in subject):
+            print("Please enter a valid subject.")
+            continue
+        break
 
     while True:
         try:
@@ -214,10 +236,10 @@ def create_study_plan():
             print("Invalid input. Enter numbers only.")
             continue
 
-        if days <= 0:
-            print("Invalid input. Enter positive numbers only.")
-            continue
-        break
+        if days <= 0 or days > 365:
+            print("Enter a number of days between 1 and 365.")
+            continue  
+        break   
 
     while True:
         try:
